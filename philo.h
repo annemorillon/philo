@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/16 18:57:22 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/09/29 16:33:08 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,23 +16,53 @@
 # include "../libft/includes/libft.h"
 # include "../libft/includes/get_next_line.h"
 
+#include <stdbool.h> // boolean
+#include <pthread.h> // thread && mutex
+#include <sys/time.h> // gettimeofday
+
+typedef struct s_philo
+{
+	bool			have_fork;
+	int				philo_nb;
+	long			last_meal;
+	pthread_mutex_t	mutex;
+	pthread_t		thread;
+}	t_philo;
+
 typedef struct s_data
 {
-	int	time_to_die;
-	int	time_to_eat;
-	// int	time_to_thinking;
-	int	time_to_sleep;
-	int	number_fork;
-	int	number_times_each_philo_must_eat; // a raccourcir;
-	int	number_philo
+	int				time_to_die;
+	int				time_to_eat;
+	int				time_to_sleep;
+	int				nb_fork;
+	int				nb_times_each_philo_must_eat; // a raccourcir;
+	int				nb_global_philo;
+	struct timeval	start;
+	t_philo			**philo;
 }	t_data;
 
+typedef struct s_arg
+{
+	t_data	*data;
+	t_philo	*philo;
+}	t_arg;
+
 // PARSING
-int	check_arg(char **argv);
+int		check_arg(char **argv);
+void	init_data(char **argv, t_data *data);
 
 // EXECUTION
+void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
+void	philo_eating(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
+void	philo_sleeping(t_data *data, t_philo *philo, pthread_mutex_t mutex);
+void	philo_thinking(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
+void	philo_died(t_data *data, t_philo *philo, pthread_mutex_t *mutex);;
 
 // UTILS
-
+int		ft_isdigit(int c);
+int		ft_atoi(const char *nptr);
+void	ft_putstr_fd(char *s, int fd);
+// void	ft_putnbr_fd(int n, int fd);
+void	display_time(t_data *data, t_philo *philo, int eat);
 
 #endif

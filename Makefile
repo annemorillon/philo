@@ -22,33 +22,22 @@ OBJ				= $(SRCS:.c=.o)
 OBJECTS			= $(addprefix $(OBJ_DIR), $(OBJ))
 OBJ_DIR			= obj/
 
-# Libft
-LIBFT_DIR		= libft/
-LIBFT			= $(LIBFT_DIR)libft.a
-LIBFT_FLAGS		= -L$(LIBFT_DIR) -lft
-INCLUDES_FLAG	+= -I$(LIBFT_DIR)
-
-all: $(LIBFT) $(NAME)
+all: $(NAME)
 
 $(NAME): $(OBJECTS)
-	cc $(C_FLAGS) $(OBJECTS) $(LIBFT_FLAGS) -o $(NAME)
+	cc $(C_FLAGS) $(OBJECTS) -o $(NAME)
 
 $(OBJ_DIR)%.o: $(SRC_PATH)%.c | $(OBJ_DIR)
 	cc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
-
-$(LIBFT):
-	make -C $(LIBFT_DIR) all --no-print-directory
 
 $(OBJ_DIR):
 	mkdir $(OBJ_DIR)
 
 clean:
 	rm -rf obj
-	rm -rf obj_bonus
 
 fclean: clean
 	rm -f $(NAME)
-	make -C $(LIBFT_DIR) fclean --no-print-directory
 
 re: fclean all
 

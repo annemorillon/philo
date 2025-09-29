@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/16 18:59:49 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/09/29 15:50:13 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,15 +34,34 @@ int	check_arg(char **argv)
 	return (0);
 }
 
+static void	init_philo(t_philo *philo, int i)
+{
+	philo->have_fork = false;
+	philo->philo_nb = i;
+	philo->last_meal = 0;
+}
+
 void	init_data(char **argv, t_data *data)
 {
-	data->number_philo = argv[2];
-	data->time_to_die = argv[3];
-	data->time_to_eat = argv[4];
-	// data->time_to_thinking;
-	data->time_to_sleep = argv[5];
-	data->number_fork = argv[2];
-	if (argv[6])
-		data->number_times_each_philo_must_eat = argv[6]; // a raccourcir;
-	data->number_times_each_philo_must_eat = -1;
+	int	i;
+
+	data->nb_global_philo = ft_atoi(argv[1]);
+	data->time_to_die = ft_atoi(argv[2]);
+	data->time_to_eat = ft_atoi(argv[3]);
+	data->time_to_sleep = ft_atoi(argv[4]);
+	data->nb_fork = ft_atoi(argv[1]);
+	if (!argv[5])
+		data->nb_times_each_philo_must_eat = -1;
+	else
+		data->nb_times_each_philo_must_eat = ft_atoi(argv[5]); // a raccourcir;
+	data->philo = malloc(data->nb_global_philo * sizeof(t_philo *));
+	if (!data->philo)
+		return ; // gestion d'erreur
+	i = 0;
+	while (i < data->nb_global_philo)
+	{
+		data->philo[i] = malloc(sizeof(t_philo));
+		init_philo(data->philo[i], i + 1);
+		i++;
+	}
 }
