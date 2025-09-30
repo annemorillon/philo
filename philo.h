@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/29 16:33:08 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/09/30 15:19:11 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@ typedef struct s_philo
 {
 	bool			have_fork;
 	int				philo_nb;
+	int				nb_meal;
 	long			last_meal;
 	pthread_mutex_t	mutex;
 	pthread_t		thread;
@@ -52,9 +53,9 @@ int		check_arg(char **argv);
 void	init_data(char **argv, t_data *data);
 
 // EXECUTION
-void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
+void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t mutex);
 void	philo_eating(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
-void	philo_sleeping(t_data *data, t_philo *philo, pthread_mutex_t mutex);
+void	philo_sleeping(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 void	philo_thinking(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 void	philo_died(t_data *data, t_philo *philo, pthread_mutex_t *mutex);;
 

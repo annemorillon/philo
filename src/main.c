@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/29 16:35:01 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/09/30 15:17:56 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,17 +17,17 @@ void	create_while(t_data *data, t_philo *philo, int start)
 	(void) start;
 	
 	// philo->mutex = NULL;
-	pthread_mutex_init(&philo->mutex, NULL);
-	pthread_mutex_t	mutex;
-	pthread_mutex_init(&mutex, NULL);
+	// pthread_mutex_init(&philo->mutex, NULL);
+	// pthread_mutex_t	mutex;
+	// pthread_mutex_init(&mutex, NULL);
 	
 	if (start == 0) // commencer par prendre une fourchette
 	{
-		philo_taken_fork(data, philo, &philo->mutex);
+		philo_taken_fork(data, philo, philo->mutex);
 	}
 	else // commencer par dormir
 	{
-		philo_sleeping(data, philo, mutex);
+		philo_sleeping(data, philo, &philo->mutex);
 	}
 }
 
@@ -37,35 +37,36 @@ void *routine(void *arg)
 	t_data *data = arg2->data;
 	t_philo *philo = arg2->philo;
 
-	// if (philo->philo_nb % 2 == 0)
-	// {
-	// 	// printf("%d\n", data->nb_fork);
-	// 	create_while(data, philo, 1);
-	// }
-	// else
-	// {
-	ft_putstr_fd("ok", 2);
+	if (philo->philo_nb % 2 == 0)
+	{
+		// printf("%d\n", data->nb_fork);
+		create_while(data, philo, 1);
+	}
+	else
+	{
 	create_while(data, philo, 0);
-	// }
+	}
 	return (0);
 }
 
 int	main(int argc, char **argv)
 {
 	t_data	data;
+	struct timeval	start;
 	
-	if (gettimeofday(&data.start, NULL) != 0)
+	if (gettimeofday(&start, NULL) != 0)
 	{
 		perror("gettimeofday");
 		return (1);
 	}
+	data.start = start;
 	if (argc < 5 || argc > 7)
 		return (1); // gestion d'erreur
 	if (check_arg(argv) == 1)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
 	int i = 0;
-	while (i < 2) // ajouter tous les philo
+	while (i < data.nb_global_philo) // ajouter tous les philo
 	{	
 		t_arg arg;
 		

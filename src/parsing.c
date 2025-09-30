@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/29 15:50:13 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/09/30 15:23:30 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ static void	init_philo(t_philo *philo, int i)
 	philo->have_fork = false;
 	philo->philo_nb = i;
 	philo->last_meal = 0;
+	philo->nb_meal = 0;
+	pthread_mutex_init(&philo->mutex, NULL);
 }
 
 void	init_data(char **argv, t_data *data)
