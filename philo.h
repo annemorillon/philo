@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/30 15:19:11 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/02 11:27:46 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,6 @@ typedef struct s_philo
 	int				philo_nb;
 	int				nb_meal;
 	long			last_meal;
-	pthread_mutex_t	mutex;
 	pthread_t		thread;
 }	t_philo;
 
@@ -38,6 +37,7 @@ typedef struct s_data
 	int				nb_fork;
 	int				nb_times_each_philo_must_eat; // a raccourcir;
 	int				nb_global_philo;
+	pthread_mutex_t	mutex;
 	struct timeval	start;
 	t_philo			**philo;
 }	t_data;
@@ -53,7 +53,7 @@ int		check_arg(char **argv);
 void	init_data(char **argv, t_data *data);
 
 // EXECUTION
-void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t mutex);
+void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 void	philo_eating(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 void	philo_sleeping(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 void	philo_thinking(t_data *data, t_philo *philo, pthread_mutex_t *mutex);

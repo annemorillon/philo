@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/30 15:23:30 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/02 11:28:01 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,6 @@ static void	init_philo(t_philo *philo, int i)
 	philo->philo_nb = i;
 	philo->last_meal = 0;
 	philo->nb_meal = 0;
-	pthread_mutex_init(&philo->mutex, NULL);
 }
 
 void	init_data(char **argv, t_data *data)
@@ -52,6 +51,7 @@ void	init_data(char **argv, t_data *data)
 	data->time_to_eat = ft_atoi(argv[3]);
 	data->time_to_sleep = ft_atoi(argv[4]);
 	data->nb_fork = ft_atoi(argv[1]);
+	pthread_mutex_init(&data->mutex, NULL);
 	if (!argv[5])
 		data->nb_times_each_philo_must_eat = -1;
 	else

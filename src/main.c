@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/30 15:17:56 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/02 11:28:22 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,11 +23,11 @@ void	create_while(t_data *data, t_philo *philo, int start)
 	
 	if (start == 0) // commencer par prendre une fourchette
 	{
-		philo_taken_fork(data, philo, philo->mutex);
+		philo_taken_fork(data, philo, &data->mutex);
 	}
-	else // commencer par dormir
+	if (start != 0) // commencer par dormir
 	{
-		philo_sleeping(data, philo, &philo->mutex);
+		philo_sleeping(data, philo, &data->mutex);
 	}
 }
 
@@ -39,12 +39,11 @@ void *routine(void *arg)
 
 	if (philo->philo_nb % 2 == 0)
 	{
-		// printf("%d\n", data->nb_fork);
 		create_while(data, philo, 1);
 	}
 	else
 	{
-	create_while(data, philo, 0);
+		create_while(data, philo, 0);
 	}
 	return (0);
 }
@@ -66,13 +65,26 @@ int	main(int argc, char **argv)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
 	int i = 0;
-	while (i < data.nb_global_philo) // ajouter tous les philo
+	while (i < data.nb_global_philo)
 	{	
 		t_arg arg;
 		
 		arg.data = &data;
 		arg.philo = data.philo[i];
-		pthread_create(&data.philo[i]->thread, NULL, routine, (void *) &arg);
+		pthread_create(&data.philo[i]->thread, NULL, routine, (void *) &arg); // gestion d'erreur si le thread fonctionne pas
+		i++;
+	}
+	i = 0;
+	while (i < data.nb_global_philo)
+	{
+		pthread_join(data.philo[i]->thread, NULL); // proteger le thread_join
+		i++;
+	}
+
+	i = 0;
+	while (i < data.nb_global_philo)
+	{
+		pthread_mutex_destroy(&data.mutex);
 		i++;
 	}
 	return (0);

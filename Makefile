@@ -1,7 +1,7 @@
 NAME			= philo
 
 # Flags
-FLAGS			= -Wall -Wextra -Werror -g2
+FLAGS			= -Wall -Wextra -Werror -g2 # -lpthread
 C_FLAGS			= $(FLAGS)
 
 # Includes
@@ -25,10 +25,10 @@ OBJ_DIR			= obj/
 all: $(NAME)
 
 $(NAME): $(OBJECTS)
-	cc $(C_FLAGS) $(OBJECTS) -o $(NAME)
+	gcc $(C_FLAGS) $(OBJECTS) -o $(NAME)
 
 $(OBJ_DIR)%.o: $(SRC_PATH)%.c | $(OBJ_DIR)
-	cc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
+	gcc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
 
 $(OBJ_DIR):
 	mkdir $(OBJ_DIR)
