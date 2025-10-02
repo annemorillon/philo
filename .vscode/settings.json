@@ -1,5 +1,7 @@
 {
 	"files.associations": {
-		"philo.h": "c"
+		"philo.h": "c",
+		"libft.h": "c",
+		"stdbool.h": "c"
 	}
 }

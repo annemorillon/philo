@@ -6,32 +6,49 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/02 11:28:22 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/02 14:00:33 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../philo.h"
 
 void	create_while(t_data *data, t_philo *philo, int start)
-{
-	(void) start;
-	
-	// philo->mutex = NULL;
-	// pthread_mutex_init(&philo->mutex, NULL);
-	// pthread_mutex_t	mutex;
-	// pthread_mutex_init(&mutex, NULL);
-	
+{	
 	if (start == 0) // commencer par prendre une fourchette
 	{
-		philo_taken_fork(data, philo, &data->mutex);
+		philo_taken_fork(data, philo, &data->mutex_write);
+		while (1)
+		{
+			philo_eating(data, philo, &data->mutex_write);
+			if (philo->nb_meal == data->nb_times_each_philo_must_eat)
+				break ;
+			philo_sleeping(data, philo, &data->mutex_write);
+			philo_thinking(data, philo, &data->mutex_write);
+			while (data->nb_fork < 2)
+				usleep(1);
+			if (data->nb_fork > 2)
+					philo_taken_fork(data, philo, &data->mutex_write);
+		}
 	}
 	if (start != 0) // commencer par dormir
 	{
-		philo_sleeping(data, philo, &data->mutex);
+		philo_sleeping(data, philo, &data->mutex_write);
+		while (1)
+		{
+			philo_thinking(data, philo, &data->mutex_write);
+			while (data->nb_fork < 2)
+				usleep(1);
+			if (data->nb_fork > 2)
+					philo_taken_fork(data, philo, &data->mutex_write);
+			philo_eating(data, philo, &data->mutex_write);
+			if (philo->nb_meal == data->nb_times_each_philo_must_eat)
+				break ;
+			philo_sleeping(data, philo, &data->mutex_write);
+		}
 	}
 }
 
-void *routine(void *arg)
+void *routine(void *arg) // routine + create while = 1 seule fonction
 {
 	t_arg *arg2 = (t_arg *) arg;
 	t_data *data = arg2->data;
@@ -64,6 +81,8 @@ int	main(int argc, char **argv)
 	if (check_arg(argv) == 1)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
+
+	// a transferer dans la fonction qui creer les threads
 	int i = 0;
 	while (i < data.nb_global_philo)
 	{	
@@ -80,12 +99,10 @@ int	main(int argc, char **argv)
 		pthread_join(data.philo[i]->thread, NULL); // proteger le thread_join
 		i++;
 	}
-
-	i = 0;
-	while (i < data.nb_global_philo)
-	{
-		pthread_mutex_destroy(&data.mutex);
-		i++;
-	}
+	pthread_mutex_destroy(&data.mutex_l_fork);
+	pthread_mutex_destroy(&data.mutex_r_fork);
+	pthread_mutex_destroy(&data.mutex_write);
+	pthread_mutex_destroy(&data.mutex_dead);
+	// pthread_mutex_destroy(&data.mutex);
 	return (0);
 }

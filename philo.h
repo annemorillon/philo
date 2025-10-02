@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/02 11:27:46 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/02 13:56:42 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@ typedef struct s_philo
 	int				philo_nb;
 	int				nb_meal;
 	long			last_meal;
+	
 	pthread_t		thread;
 }	t_philo;
 
@@ -36,8 +37,12 @@ typedef struct s_data
 	int				time_to_sleep;
 	int				nb_fork;
 	int				nb_times_each_philo_must_eat; // a raccourcir;
+	int				nb_philo_eat_finish;
 	int				nb_global_philo;
-	pthread_mutex_t	mutex;
+	pthread_mutex_t	mutex_l_fork;
+	pthread_mutex_t	mutex_r_fork;
+	pthread_mutex_t	mutex_write;
+	pthread_mutex_t	mutex_dead;
 	struct timeval	start;
 	t_philo			**philo;
 }	t_data;
