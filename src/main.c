@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/03 11:50:42 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/03 14:08:57 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,46 +34,54 @@
 
 void *routine(void *arg)
 {
-	// t_arg *arg2 = (t_arg *) arg;
 	t_philo *philo = (t_philo *) arg;
 	t_data *data = philo->data;
 
-	pthread_mutex_lock(&data->mutex_write);
-	printf("thread %d\n", philo->philo_nb);
-	pthread_mutex_unlock(&data->mutex_write);
-	// if (philo->philo_nb % 2 == 0) // commencer par dormir
-	// {
-	// 	philo_sleeping(data, philo);
-	// 	while (1)
-	// 	{
-	// 		philo_thinking(data, philo);
-	// 		if (philo->nb_meal != data->nb_times_each_philo_must_eat) // data->nb_fork > 2 &&
-	// 		{
-	// 			philo_taken_fork(data, philo);
-	// 		// if (philo->have_fork == true)
-	// 			philo_eating(data, philo);
-	// 		}
-	// 		if (philo->nb_meal == data->nb_times_each_philo_must_eat)
-	// 			return (NULL);
-	// 		philo_sleeping(data, philo);
-	// 	}
-	// }
-	// else // commencer par manger
-	// {
-	// 	if (data->nb_fork > 2 && philo->nb_meal != data->nb_times_each_philo_must_eat)
-	// 		philo_taken_fork(data, philo);
-	// 	while (1)
-	// 	{
-	// 		if (philo->nb_meal != data->nb_times_each_philo_must_eat) //philo->have_fork == true)
-	// 			philo_eating(data, philo);
-	// 		if (philo->nb_meal == data->nb_times_each_philo_must_eat)
-	// 			return (NULL) ;
-	// 		philo_sleeping(data, philo);
-	// 		philo_thinking(data, philo);
-	// 		if (philo->nb_meal != data->nb_times_each_philo_must_eat) // data->nb_fork > 2 && 
-	// 			philo_taken_fork(data, philo);
-	// 	}
-	// }
+	if (philo->philo_nb % 2 == 0) // commencer par dormir
+	{
+		philo_sleeping(data, philo);
+		while (1)
+		{
+			philo_thinking(data, philo);
+			if (data->nb_fork >= 2) // && philo->nb_meal != data->nb_times_each_philo_must_eat)
+				philo_taken_fork(data, philo);
+			if (philo->have_fork == true)
+				philo_eating(data, philo);
+			if (data->nb_times_each_philo_must_eat > 0 && philo->nb_meal == data->nb_times_each_philo_must_eat)
+			{
+				pthread_mutex_lock(&data->mutex_var);
+				data->nb_philo_eat_finish++;
+				pthread_mutex_unlock(&data->mutex_var);
+				if (data->nb_philo_eat_finish == data->nb_global_philo)
+					exit(EXIT_SUCCESS);
+				return (NULL);
+			}
+			philo_sleeping(data, philo);
+		}
+	}
+	else // commencer par manger
+	{
+		if (data->nb_fork > 2)
+			philo_taken_fork(data, philo);
+		while (1)
+		{
+			if (philo->have_fork == true) // && philo->nb_meal != data->nb_times_each_philo_must_eat)
+				philo_eating(data, philo);
+			if (data->nb_times_each_philo_must_eat > 0 && philo->nb_meal == data->nb_times_each_philo_must_eat)
+			{
+				pthread_mutex_lock(&data->mutex_var);
+				data->nb_philo_eat_finish++;
+				pthread_mutex_unlock(&data->mutex_var);
+				if (data->nb_philo_eat_finish == data->nb_global_philo)
+					exit(EXIT_SUCCESS);
+				return (NULL);
+			}
+			philo_sleeping(data, philo);
+			philo_thinking(data, philo);
+			if (data->nb_fork >= 2) // && philo->nb_meal != data->nb_times_each_philo_must_eat)
+				philo_taken_fork(data, philo);
+		}
+	}
 	return (NULL);
 }
 
@@ -98,10 +106,6 @@ int	main(int argc, char **argv)
 	int i = 0;
 	while (i < data.nb_global_philo)
 	{	
-		// t_arg arg;
-		
-		// arg.data = &data;
-		// arg.philo = data.philo[i];
 		if (pthread_create(&data.philo[i]->thread, NULL, routine, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
 		{
 			perror("pthread_create");
