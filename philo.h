@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/02 13:56:42 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/03 11:49:26 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,12 @@ typedef struct s_philo
 	int				philo_nb;
 	int				nb_meal;
 	long			last_meal;
-	
+	pthread_mutex_t	mutex_l_fork;
+	pthread_mutex_t	mutex_r_fork;
 	pthread_t		thread;
+	struct s_philo	*p_next;
+	struct s_philo	*p_prev;
+	struct s_data	*data;
 }	t_philo;
 
 typedef struct s_data
@@ -39,30 +43,29 @@ typedef struct s_data
 	int				nb_times_each_philo_must_eat; // a raccourcir;
 	int				nb_philo_eat_finish;
 	int				nb_global_philo;
-	pthread_mutex_t	mutex_l_fork;
-	pthread_mutex_t	mutex_r_fork;
 	pthread_mutex_t	mutex_write;
+	pthread_mutex_t	mutex_var;
 	pthread_mutex_t	mutex_dead;
 	struct timeval	start;
 	t_philo			**philo;
 }	t_data;
 
-typedef struct s_arg
-{
-	t_data	*data;
-	t_philo	*philo;
-}	t_arg;
+// typedef struct s_arg
+// {
+// 	t_data	*data;
+// 	t_philo	*philo;
+// }	t_arg;
 
 // PARSING
 int		check_arg(char **argv);
 void	init_data(char **argv, t_data *data);
 
 // EXECUTION
-void	philo_taken_fork(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
-void	philo_eating(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
-void	philo_sleeping(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
-void	philo_thinking(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
-void	philo_died(t_data *data, t_philo *philo, pthread_mutex_t *mutex);;
+void	philo_taken_fork(t_data *data, t_philo *philo);
+void	philo_eating(t_data *data, t_philo *philo);
+void	philo_sleeping(t_data *data, t_philo *philo);
+void	philo_thinking(t_data *data, t_philo *philo);
+void	philo_died(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
 
 // UTILS
 int		ft_isdigit(int c);

@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/02 13:50:54 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/03 11:49:30 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,12 +36,17 @@ int	check_arg(char **argv)
 	return (0);
 }
 
-static void	init_philo(t_philo *philo, int i)
+static void	init_philo(t_philo *philo, int i, t_philo *next, t_philo *prev, t_data *data)
 {
 	philo->have_fork = false;
 	philo->philo_nb = i;
 	philo->last_meal = 0;
 	philo->nb_meal = 0;
+	philo->p_next = next;
+	philo->p_prev = prev;
+	philo->data = data;
+	pthread_mutex_init(&philo->mutex_l_fork, NULL);
+	pthread_mutex_init(&philo->mutex_r_fork, NULL);
 }
 
 void	init_data(char **argv, t_data *data)
@@ -54,9 +59,8 @@ void	init_data(char **argv, t_data *data)
 	data->time_to_sleep = ft_atoi(argv[4]);
 	data->nb_fork = ft_atoi(argv[1]);
 	data->nb_philo_eat_finish = 0;
-	pthread_mutex_init(&data->mutex_l_fork, NULL);
-	pthread_mutex_init(&data->mutex_r_fork, NULL);
 	pthread_mutex_init(&data->mutex_write, NULL);
+	pthread_mutex_init(&data->mutex_var, NULL);
 	pthread_mutex_init(&data->mutex_dead, NULL);
 	if (!argv[5])
 		data->nb_times_each_philo_must_eat = -1;
@@ -69,7 +73,10 @@ void	init_data(char **argv, t_data *data)
 	while (i < data->nb_global_philo)
 	{
 		data->philo[i] = malloc(sizeof(t_philo));
-		init_philo(data->philo[i], i + 1);
+		if (i == 0)
+			init_philo(data->philo[i], i + 1, NULL, NULL, data);
+		else
+			init_philo(data->philo[i], i + 1, data->philo[0], data->philo[i - 1], data);
 		i++;
 	}
 }
