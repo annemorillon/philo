@@ -39,6 +39,7 @@ int	check_arg(char **argv)
 static void	init_philo(t_philo *philo, int i, t_philo *next, t_philo *prev, t_data *data)
 {
 	philo->have_fork = false;
+	philo->fork = true;
 	philo->philo_nb = i;
 	philo->last_meal = 0;
 	philo->nb_meal = 0;
@@ -76,7 +77,11 @@ void	init_data(char **argv, t_data *data)
 		if (i == 0)
 			init_philo(data->philo[i], i + 1, NULL, NULL, data);
 		else
+		{
+			data->philo[i - 1]->p_next = data->philo[i];
 			init_philo(data->philo[i], i + 1, data->philo[0], data->philo[i - 1], data);
+			data->philo[0]->p_prev = data->philo[i];
+		}
 		i++;
 	}
 }

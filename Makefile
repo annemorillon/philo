@@ -1,7 +1,7 @@
 NAME			= philo
 
 # Flags
-FLAGS			= -Wall -Wextra -Werror -g2 # -lpthread
+FLAGS			= -Wall -Wextra -Werror -g2 #-lpthread
 C_FLAGS			= $(FLAGS)
 
 # Includes

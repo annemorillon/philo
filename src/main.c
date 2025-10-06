@@ -12,26 +12,6 @@
 
 #include "../philo.h"
 
-// void	create_while(void *arg)
-// {
-// 	t_arg *arg2 = (t_arg *) arg;
-// 	t_data *data = arg2->data;
-// 	t_philo *philo = arg2->philo;
-
-// 	while (1)
-// 	{
-// 		philo_eating(data, philo, &data->mutex_write);
-// 		if (philo->nb_meal == data->nb_times_each_philo_must_eat)
-// 			break ;
-// 		philo_sleeping(data, philo, &data->mutex_write);
-// 		philo_thinking(data, philo, &data->mutex_write);
-// 		while (data->nb_fork < 2)
-// 			usleep(1);
-// 		if (data->nb_fork > 2)
-// 				philo_taken_fork(data, philo);
-// 	}
-// }
-
 void *routine(void *arg)
 {
 	t_philo *philo = (t_philo *) arg;
@@ -61,7 +41,7 @@ void *routine(void *arg)
 	}
 	else // commencer par manger
 	{
-		if (data->nb_fork > 2)
+		if (data->nb_fork >= 2)
 			philo_taken_fork(data, philo);
 		while (1)
 		{
@@ -85,6 +65,30 @@ void *routine(void *arg)
 	return (NULL);
 }
 
+void *check_died(void *arg)
+{
+	t_philo *philo = (t_philo *) arg;
+	t_data *data = philo->data;
+
+	while (1)
+	{
+		struct timeval now;
+		if (gettimeofday(&now, NULL) != 0)
+		{
+			perror("gettimeofday");
+		}
+		long time_last_meal = get_time() - philo->last_meal;
+		pthread_mutex_lock(&data->mutex_write);
+		printf("%ld\n", time_last_meal);
+		pthread_mutex_unlock(&data->mutex_write);
+		if (time_last_meal > data->time_to_die)
+		{
+			philo_died(data, philo);
+			exit(1); // check error
+		}
+	}
+}
+
 int	main(int argc, char **argv)
 {
 	t_data	data;
@@ -102,6 +106,8 @@ int	main(int argc, char **argv)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
 
+	// printf("fork : %d\n", data.philo[0]->p_next->fork);
+
 	// a transferer dans la fonction qui creer les threads
 	int i = 0;
 	while (i < data.nb_global_philo)
@@ -109,20 +115,25 @@ int	main(int argc, char **argv)
 		if (pthread_create(&data.philo[i]->thread, NULL, routine, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
 		{
 			perror("pthread_create");
-			exit(1);
+			exit(1); // gerer le free du tab philo
+		}
+		if (pthread_create(&data.philo[i]->life, NULL, check_died, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
+		{
+			perror("pthread_create");
+			exit(1); // gerer le free du tab philo
 		}
 		i++;
 	}
 	i = 0;
 	while (i < data.nb_global_philo)
 	{
-		pthread_join(data.philo[i]->thread, NULL); // proteger le thread_join
+		pthread_join(data.philo[i]->thread, NULL); // proteger le thread_join // gerer le free du tab philo
 		i++;
 	}
 	i = 0;
 	while(i < data.nb_global_philo)
 	{
-		pthread_mutex_destroy(&data.philo[i]->mutex_l_fork);
+		pthread_mutex_destroy(&data.philo[i]->mutex_l_fork); // erreur ?
 		pthread_mutex_destroy(&data.philo[i]->mutex_r_fork);
 		i++;
 	}

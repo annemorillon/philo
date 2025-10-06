@@ -112,3 +112,12 @@ void	display_time(t_data *data, t_philo *philo, int eat)
 }
 
 //exit -> penser a utiliser pthread_mutex_destroy pour detruire les mutex
+
+long long	get_time(void)
+{
+	struct timeval	current_time;
+
+	gettimeofday(&current_time, NULL);
+	return ((long long)(current_time.tv_sec * 1000LL) + (current_time.tv_usec
+			/ 1000));
+}

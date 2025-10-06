@@ -23,12 +23,14 @@
 typedef struct s_philo
 {
 	bool			have_fork;
+	bool			fork;
 	int				philo_nb;
 	int				nb_meal;
 	long			last_meal;
 	pthread_mutex_t	mutex_l_fork;
 	pthread_mutex_t	mutex_r_fork;
 	pthread_t		thread;
+	pthread_t		life;
 	struct s_philo	*p_next;
 	struct s_philo	*p_prev;
 	struct s_data	*data;
@@ -65,7 +67,7 @@ void	philo_taken_fork(t_data *data, t_philo *philo);
 void	philo_eating(t_data *data, t_philo *philo);
 void	philo_sleeping(t_data *data, t_philo *philo);
 void	philo_thinking(t_data *data, t_philo *philo);
-void	philo_died(t_data *data, t_philo *philo, pthread_mutex_t *mutex);
+void	philo_died(t_data *data, t_philo *philo);
 
 // UTILS
 int		ft_isdigit(int c);
@@ -73,5 +75,6 @@ int		ft_atoi(const char *nptr);
 void	ft_putstr_fd(char *s, int fd);
 // void	ft_putnbr_fd(int n, int fd);
 void	display_time(t_data *data, t_philo *philo, int eat);
+long long	get_time(void);
 
 #endif
