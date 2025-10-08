@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:08:26 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/03 14:17:10 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/08 15:27:06 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,9 @@ void	philo_eating(t_data *data, t_philo *philo)
 	pthread_mutex_lock(&data->mutex_write);
 	display_time(data, philo, 1);
 	printf("%d is eating\n", philo->philo_nb);
+	// printf("last meal av : %d\n", philo->last_meal);
+	philo->last_meal = get_time();
+	// printf("last meal ap : %d\n\n", philo->last_meal);
 	pthread_mutex_unlock(&data->mutex_write);
 
 	usleep(data->time_to_eat);

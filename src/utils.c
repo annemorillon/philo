@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:12:16 by anmorill          #+#    #+#             */
-/*   Updated: 2025/09/30 15:12:12 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/08 13:47:00 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,17 +98,10 @@ void	ft_putnbr_fd(int n, int fd)
 
 void	display_time(t_data *data, t_philo *philo, int eat)
 {
-	struct timeval now;
-	if (gettimeofday(&now, NULL) != 0)
-	{
-		perror("gettimeofday");
-	}
-	// long diff_ms = (now.tv_sec - data->start.tv_sec) * 1000
-	// 			+ (now.tv_usec - data->start.tv_usec) / 1000;
-	long diff_ms = (now.tv_usec - data->start.tv_usec);
+	int	diff_ms = get_time() - data->start;
 	if (eat == 1)
 		philo->last_meal = diff_ms;
-	printf("%ld ms ", diff_ms);
+	printf("%d ms ", diff_ms);
 }
 
 //exit -> penser a utiliser pthread_mutex_destroy pour detruire les mutex
@@ -118,6 +111,5 @@ long long	get_time(void)
 	struct timeval	current_time;
 
 	gettimeofday(&current_time, NULL);
-	return ((long long)(current_time.tv_sec * 1000LL) + (current_time.tv_usec
-			/ 1000));
+	return ((int)(current_time.tv_usec));
 }

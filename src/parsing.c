@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/03 11:59:47 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/08 15:07:35 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,11 +41,12 @@ static void	init_philo(t_philo *philo, int i, t_philo *next, t_philo *prev, t_da
 	philo->have_fork = false;
 	philo->fork = true;
 	philo->philo_nb = i;
-	philo->last_meal = 0;
+	philo->data = data;
+	// printf("start : %d", philo->data->start);
+	philo->last_meal = philo->data->start;
 	philo->nb_meal = 0;
 	philo->p_next = next;
 	philo->p_prev = prev;
-	philo->data = data;
 	pthread_mutex_init(&philo->mutex_l_fork, NULL);
 	pthread_mutex_init(&philo->mutex_r_fork, NULL);
 }

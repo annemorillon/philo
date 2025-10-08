@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/03 14:08:57 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/08 15:26:55 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,19 +72,19 @@ void *check_died(void *arg)
 
 	while (1)
 	{
-		struct timeval now;
-		if (gettimeofday(&now, NULL) != 0)
-		{
-			perror("gettimeofday");
-		}
-		long time_last_meal = get_time() - philo->last_meal;
-		pthread_mutex_lock(&data->mutex_write);
-		printf("%ld\n", time_last_meal);
-		pthread_mutex_unlock(&data->mutex_write);
+		int now = get_time();
+		int time_last_meal = now - philo->last_meal;
 		if (time_last_meal > data->time_to_die)
 		{
+			usleep(1);
+			pthread_mutex_lock(&data->mutex_write);
 			philo_died(data, philo);
+			// printf("start : %d\n", data->start);
+			// printf("last meal : %d\n", philo->last_meal);
+			// printf("now : %d\n", now);
+			// printf("time last meal : %d\n", time_last_meal);
 			exit(1); // check error
+			pthread_mutex_unlock(&data->mutex_write);
 		}
 	}
 }
@@ -92,32 +92,27 @@ void *check_died(void *arg)
 int	main(int argc, char **argv)
 {
 	t_data	data;
-	struct timeval	start;
-	
-	if (gettimeofday(&start, NULL) != 0)
-	{
-		perror("gettimeofday");
-		return (1);
-	}
-	data.start = start;
+
+	data.start = get_time();
 	if (argc < 5 || argc > 7)
 		return (1); // gestion d'erreur
 	if (check_arg(argv) == 1)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
 
-	// printf("fork : %d\n", data.philo[0]->p_next->fork);
+	// printf("last_meal : %lld\n", data.start);
 
+	// return (0);
 	// a transferer dans la fonction qui creer les threads
 	int i = 0;
 	while (i < data.nb_global_philo)
 	{	
-		if (pthread_create(&data.philo[i]->thread, NULL, routine, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
+		if (pthread_create(&data.philo[i]->life, NULL, check_died, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
 		{
 			perror("pthread_create");
 			exit(1); // gerer le free du tab philo
 		}
-		if (pthread_create(&data.philo[i]->life, NULL, check_died, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
+		if (pthread_create(&data.philo[i]->thread, NULL, routine, (void *)data.philo[i]) != 0) // gestion d'erreur si le thread fonctionne pas
 		{
 			perror("pthread_create");
 			exit(1); // gerer le free du tab philo
@@ -128,6 +123,12 @@ int	main(int argc, char **argv)
 	while (i < data.nb_global_philo)
 	{
 		pthread_join(data.philo[i]->thread, NULL); // proteger le thread_join // gerer le free du tab philo
+		i++;
+	}
+	i = 0;
+	while (i < data.nb_global_philo)
+	{
+		pthread_detach(data.philo[i]->life);
 		i++;
 	}
 	i = 0;

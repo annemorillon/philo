@@ -25,10 +25,10 @@ OBJ_DIR			= obj/
 all: $(NAME)
 
 $(NAME): $(OBJECTS)
-	gcc $(C_FLAGS) $(OBJECTS) -o $(NAME)
+	cc $(C_FLAGS) $(OBJECTS) -o $(NAME)
 
 $(OBJ_DIR)%.o: $(SRC_PATH)%.c | $(OBJ_DIR)
-	gcc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
+	cc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
 
 $(OBJ_DIR):
 	mkdir $(OBJ_DIR)
