@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/08 15:07:35 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/12 11:51:30 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,13 +42,11 @@ static void	init_philo(t_philo *philo, int i, t_philo *next, t_philo *prev, t_da
 	philo->fork = true;
 	philo->philo_nb = i;
 	philo->data = data;
-	// printf("start : %d", philo->data->start);
 	philo->last_meal = philo->data->start;
 	philo->nb_meal = 0;
 	philo->p_next = next;
 	philo->p_prev = prev;
-	pthread_mutex_init(&philo->mutex_l_fork, NULL);
-	pthread_mutex_init(&philo->mutex_r_fork, NULL);
+	pthread_mutex_init(&philo->mutex_fork, NULL); // POSE PROBLEME !
 }
 
 void	init_data(char **argv, t_data *data)
@@ -61,6 +59,7 @@ void	init_data(char **argv, t_data *data)
 	data->time_to_sleep = ft_atoi(argv[4]);
 	data->nb_fork = ft_atoi(argv[1]);
 	data->nb_philo_eat_finish = 0;
+	data->dead = 1;
 	pthread_mutex_init(&data->mutex_write, NULL);
 	pthread_mutex_init(&data->mutex_var, NULL);
 	pthread_mutex_init(&data->mutex_dead, NULL);
@@ -69,12 +68,25 @@ void	init_data(char **argv, t_data *data)
 	else
 		data->nb_times_each_philo_must_eat = ft_atoi(argv[5]); // a raccourcir;
 	data->philo = malloc(data->nb_global_philo * sizeof(t_philo *));
-	if (!data->philo)
-		return ; // gestion d'erreur
+	// if (!data->philo)
+	// {
+	// 	return ; // gestion d'erreur
+	// }
 	i = 0;
 	while (i < data->nb_global_philo)
 	{
-		data->philo[i] = malloc(sizeof(t_philo));
+		data->philo[i] = malloc(sizeof(t_philo)); // POSE PROBLEME !
+		// if (!data->philo[i])
+		// {
+		// 	i = 0;
+		// 	while (i < data->nb_global_philo)
+		// 	{
+		// 		if (data->philo[i])
+		// 			free(data->philo[i]);
+		// 	}
+		// 	free(data->philo);
+		// 	return ; //gestion d'erreur
+		// }
 		if (i == 0)
 			init_philo(data->philo[i], i + 1, NULL, NULL, data);
 		else
