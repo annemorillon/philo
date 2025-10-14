@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/12 11:51:30 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/14 10:04:16 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,25 +68,25 @@ void	init_data(char **argv, t_data *data)
 	else
 		data->nb_times_each_philo_must_eat = ft_atoi(argv[5]); // a raccourcir;
 	data->philo = malloc(data->nb_global_philo * sizeof(t_philo *));
-	// if (!data->philo)
-	// {
-	// 	return ; // gestion d'erreur
-	// }
+	if (!data->philo)
+		return ; // gestion d'erreur
 	i = 0;
 	while (i < data->nb_global_philo)
 	{
 		data->philo[i] = malloc(sizeof(t_philo)); // POSE PROBLEME !
-		// if (!data->philo[i])
-		// {
-		// 	i = 0;
-		// 	while (i < data->nb_global_philo)
-		// 	{
-		// 		if (data->philo[i])
-		// 			free(data->philo[i]);
-		// 	}
-		// 	free(data->philo);
-		// 	return ; //gestion d'erreur
-		// }
+		if (!data->philo[i])
+		{
+			free_philo(data->philo, data);
+			// while (i > 0)
+			// {
+			// 	if (data->philo[i])
+			// 		free(data->philo[i]);
+			// 	i--;
+			// }
+			// free(data->philo);
+			data->philo = NULL;
+			return ; //gestion d'erreur
+		}
 		if (i == 0)
 			init_philo(data->philo[i], i + 1, NULL, NULL, data);
 		else

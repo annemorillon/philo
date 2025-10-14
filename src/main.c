@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/12 12:51:27 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/14 11:18:18 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,15 +17,18 @@ void *routine(void *arg)
 	t_philo *philo = (t_philo *) arg;
 	t_data *data = philo->data;
 
-	if (philo->philo_nb % 2 == 0) // commencer par dormir
+	if (philo->philo_nb % 2 == 0)
 	{
 		philo_sleeping(data, philo);
-		while (data->dead == 1)
+		pthread_mutex_lock(&data->mutex_dead);
+		int dead = data->dead;
+		pthread_mutex_unlock(&data->mutex_dead);
+		while (dead == 1)
 		{
 			philo_thinking(data, philo);
-			// while (data->nb_fork < 2 && (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1))
-			// 	usleep (100);
-			if (data->nb_fork >= 2 && (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1))
+			while (philo->p_prev->fork == false || philo->fork == false)
+				usleep (0);
+			if (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1)
 				philo_taken_fork(data, philo);
 			if (philo->have_fork == true)
 				philo_eating(data, philo);
@@ -39,13 +42,19 @@ void *routine(void *arg)
 				return (NULL);
 			}
 			philo_sleeping(data, philo);
+			pthread_mutex_lock(&data->mutex_dead);
+			dead = data->dead;
+			pthread_mutex_unlock(&data->mutex_dead);
 		}
 	}
-	else // commencer par manger
+	else
 	{
-		if (data->nb_fork >= 2 && (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1))
+		if (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1)
 			philo_taken_fork(data, philo);
-		while (data->dead == 1)
+		pthread_mutex_lock(&data->mutex_dead);
+		int dead = data->dead;
+		pthread_mutex_unlock(&data->mutex_dead);
+		while (dead == 1)
 		{
 			if (philo->have_fork == true)
 				philo_eating(data, philo);
@@ -60,10 +69,13 @@ void *routine(void *arg)
 			}
 			philo_sleeping(data, philo);
 			philo_thinking(data, philo);
-			// while (data->nb_fork < 2 && (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1))
-			// 	usleep (100);
-			if (data->nb_fork >= 2 && (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1))
+			while (philo->p_prev->fork == false || philo->fork == false)
+				usleep (0);
+			if (philo->nb_meal < data->nb_times_each_philo_must_eat || data->nb_times_each_philo_must_eat == -1)
 				philo_taken_fork(data, philo);
+			pthread_mutex_lock(&data->mutex_dead);
+			dead = data->dead;
+			pthread_mutex_unlock(&data->mutex_dead);
 		}
 	}
 	return (NULL);
@@ -76,10 +88,16 @@ void *check_died(void *arg)
 
 	while (1)
 	{
+		pthread_mutex_lock(&data->mutex_var);
 		long long time_last_meal = get_time() - philo->last_meal;
+		pthread_mutex_unlock(&data->mutex_var);
 		if (time_last_meal > data->time_to_die)
 		{
-			philo_died(data, philo);
+			pthread_mutex_lock(&data->mutex_dead);
+			int dead = data->dead;
+			pthread_mutex_unlock(&data->mutex_dead);
+			if (dead == 1)
+				philo_died(data, philo);
 			return (NULL);
 		}
 	}
@@ -96,7 +114,9 @@ int	main(int argc, char **argv)
 	if (check_arg(argv) == 1)
 		ft_putstr_fd("error\n", 2); // gestion d'erreur
 	init_data(argv, &data);
-	
+	if (!data.philo[0])
+		return (1); // gestion d'erreur
+
 	// a transferer dans la fonction qui creer les threads
 	int i = 0;
 	while (i < data.nb_global_philo)
@@ -122,7 +142,7 @@ int	main(int argc, char **argv)
 	i = 0;
 	while (i < data.nb_global_philo)
 	{
-		pthread_detach(data.philo[i]->life);
+		pthread_join(data.philo[i]->life, NULL);
 		i++;
 	}
 	i = 0;
@@ -131,14 +151,9 @@ int	main(int argc, char **argv)
 		pthread_mutex_destroy(&data.philo[i]->mutex_fork); // erreur ?
 		i++;
 	}
-	i = 0;
-	// while (i < data.nb_global_philo)
-	// {
-	// 	free(data.philo[i]);
-	// }
-	// free(data.philo);
 	pthread_mutex_destroy(&data.mutex_write);
 	pthread_mutex_destroy(&data.mutex_var);
 	pthread_mutex_destroy(&data.mutex_dead);
+	free_philo(data.philo, &data);
 	return (0);
 }

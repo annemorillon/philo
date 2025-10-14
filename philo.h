@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/12 12:15:57 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/14 11:53:27 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,9 +16,9 @@
 # include "../libft/includes/libft.h"
 # include "../libft/includes/get_next_line.h"
 
-#include <stdbool.h> // boolean
-#include <pthread.h> // thread && mutex
-#include <sys/time.h> // gettimeofday
+# include <stdbool.h>
+# include <pthread.h>
+# include <sys/time.h>
 
 typedef struct s_philo
 {
@@ -52,35 +52,31 @@ typedef struct s_data
 	t_philo			**philo;
 }	t_data;
 
-// typedef struct s_arg
-// {
-// 	t_data	*data;
-// 	t_philo	*philo;
-// }	t_arg;
-
-#define RED     "\033[31m" // dead
-#define GREEN   "\033[32m" // has taken a fork
-#define YELLOW  "\033[33m" // eating
-#define BLUE    "\033[34m" // sleeping
-#define MAGENTA "\033[35m" // thinking
-#define RESET   "\033[0m"  // reset
+// #define RED     "\033[31m" // dead
+// #define GREEN   "\033[32m" // has taken a fork
+// #define YELLOW  "\033[33m" // eating
+// #define BLUE    "\033[34m" // sleeping
+// #define MAGENTA "\033[35m" // thinking
+// #define RESET   "\033[0m"  // reset
 
 // PARSING
-int		check_arg(char **argv);
-void	init_data(char **argv, t_data *data);
+int			check_arg(char **argv);
+void		init_data(char **argv, t_data *data);
 
 // EXECUTION
-void	philo_taken_fork(t_data *data, t_philo *philo);
-void	philo_eating(t_data *data, t_philo *philo);
-void	philo_sleeping(t_data *data, t_philo *philo);
-void	philo_thinking(t_data *data, t_philo *philo);
-void	philo_died(t_data *data, t_philo *philo);
+void		philo_taken_fork(t_data *data, t_philo *philo);
+void		philo_eating(t_data *data, t_philo *philo);
+void		philo_sleeping(t_data *data, t_philo *philo);
+void		philo_thinking(t_data *data, t_philo *philo);
+void		philo_died(t_data *data, t_philo *philo);
 
 // UTILS
-int		ft_isdigit(int c);
-int		ft_atoi(const char *nptr);
-void	ft_putstr_fd(char *s, int fd);
-void	display_time(t_data *data, t_philo *philo, int eat);
+int			ft_isdigit(int c);
+int			ft_atoi(const char *nptr);
+void		ft_putstr_fd(char *s, int fd);
+void		display_time(t_data *data, t_philo *philo, int eat);
 long long	get_time(void);
+void		get_time_action(t_philo *philo, long long time);
+void		free_philo(t_philo **philo, t_data *data);
 
 #endif

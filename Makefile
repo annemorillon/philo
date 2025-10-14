@@ -1,7 +1,7 @@
 NAME			= philo
 
 # Flags
-FLAGS			= -Wall -Wextra -Werror -g3 #-fsanitize=thread
+FLAGS			= -Wall -Wextra -Werror -g3 #-fsanitize=address -g
 C_FLAGS			= $(FLAGS)
 
 # Includes
