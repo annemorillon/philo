@@ -14,6 +14,7 @@ SRC_PATH		= src/
 SRCS			= main.c \
 				parsing.c \
 				utils.c \
+				thread.c \
 				execution.c
 SOURCES			= $(addprefix $(SRC_PATH), $(SRC))
 

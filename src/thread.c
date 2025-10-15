@@ -1,0 +1,79 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   thread.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/10/15 10:45:33 by anmorill          #+#    #+#             */
+/*   Updated: 2025/10/15 10:48:52 by anmorill         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "../philo.h"
+
+void	free_and_destroy(t_data *data)
+{
+	int	i;
+
+	i = 0;
+	while (i < data->nb_global_philo)
+	{
+		pthread_mutex_destroy(&data->philo[i]->mutex_fork);
+		i++;
+	}
+	pthread_mutex_destroy(&data->mutex_write);
+	pthread_mutex_destroy(&data->mutex_var);
+	pthread_mutex_destroy(&data->mutex_dead);
+	free_philo(data->philo, data);
+}
+
+int	create_thread(t_data *data)
+{
+	t_philo	*philo;
+	int		i;
+
+	i = 0;
+	while (i < data->nb_global_philo)
+	{	
+		philo = data->philo[i];
+		if (pthread_create(&philo->thread, NULL, routine, (void *)philo) != 0)
+		{
+			perror("pthread_create");
+			free_and_destroy(data);
+			return (1);
+		}
+		if (pthread_create(&philo->life, NULL, check_died, (void *)philo) != 0)
+		{
+			perror("pthread_create");
+			free_and_destroy(data);
+			return (1);
+		}
+		i++;
+	}
+	return (0);
+}
+
+int	join_thread(t_data *data)
+{
+	int	i;
+
+	i = 0;
+	while (i < data->nb_global_philo)
+	{
+		if (pthread_join(data->philo[i]->thread, NULL) != 0)
+		{
+			perror("pthread_join");
+			free_and_destroy(data);
+			return (1);
+		}
+		if (pthread_join(data->philo[i]->life, NULL) != 0)
+		{
+			perror("pthread_join");
+			free_and_destroy(data);
+			return (1);
+		}
+		i++;
+	}
+	return (0);
+}

@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/14 11:53:27 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/15 10:54:43 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,8 +40,7 @@ typedef struct s_data
 	long long		time_to_die;
 	long long		time_to_eat;
 	long long		time_to_sleep;
-	int				nb_fork;
-	int				nb_times_each_philo_must_eat; // a raccourcir;
+	int				nb_must_eat;
 	int				nb_philo_eat_finish;
 	int				nb_global_philo;
 	pthread_mutex_t	mutex_write;
@@ -59,9 +58,18 @@ typedef struct s_data
 // #define MAGENTA "\033[35m" // thinking
 // #define RESET   "\033[0m"  // reset
 
+//MAIN
+void		*routine(void *arg);
+void		*check_died(void *arg);
+
+//THREAD
+void		free_and_destroy(t_data *data);
+int			create_thread(t_data *data);
+int			join_thread(t_data *data);
+
 // PARSING
 int			check_arg(char **argv);
-void		init_data(char **argv, t_data *data);
+int			init_data(char **argv, t_data *data);
 
 // EXECUTION
 void		philo_taken_fork(t_data *data, t_philo *philo);
@@ -71,12 +79,10 @@ void		philo_thinking(t_data *data, t_philo *philo);
 void		philo_died(t_data *data, t_philo *philo);
 
 // UTILS
-int			ft_isdigit(int c);
 int			ft_atoi(const char *nptr);
 void		ft_putstr_fd(char *s, int fd);
-void		display_time(t_data *data, t_philo *philo, int eat);
+void		display_time(t_data *data);
 long long	get_time(void);
-void		get_time_action(t_philo *philo, long long time);
 void		free_philo(t_philo **philo, t_data *data);
 
 #endif
