@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/15 10:51:31 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/16 10:01:54 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,10 +78,10 @@ static int	init_philo(t_data *data)
 	int	i;
 
 	i = 0;
-	data->philo = malloc(data->nb_global_philo * sizeof(t_philo *));
+	data->philo = malloc(data->n_global_philo * sizeof(t_philo *));
 	if (!data->philo)
 		return (1);
-	while (i < data->nb_global_philo)
+	while (i < data->n_global_philo)
 	{
 		data->philo[i] = malloc(sizeof(t_philo));
 		if (!data->philo[i])
@@ -96,7 +96,7 @@ static int	init_philo(t_data *data)
 int	init_data(char **argv, t_data *data)
 {
 	data->start = get_time();
-	data->nb_global_philo = ft_atoi(argv[1]);
+	data->n_global_philo = ft_atoi(argv[1]);
 	data->time_to_die = ft_atoi(argv[2]);
 	data->time_to_eat = ft_atoi(argv[3]);
 	data->time_to_sleep = ft_atoi(argv[4]);

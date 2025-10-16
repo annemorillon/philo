@@ -6,16 +6,16 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/15 10:54:43 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/16 10:01:26 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef PHILO_H
 # define PHILO_H
 
-# include "../libft/includes/libft.h"
-# include "../libft/includes/get_next_line.h"
-
+# include <unistd.h>
+# include <stdlib.h>
+# include <stdio.h>
 # include <stdbool.h>
 # include <pthread.h>
 # include <sys/time.h>
@@ -42,7 +42,7 @@ typedef struct s_data
 	long long		time_to_sleep;
 	int				nb_must_eat;
 	int				nb_philo_eat_finish;
-	int				nb_global_philo;
+	int				n_global_philo;
 	pthread_mutex_t	mutex_write;
 	pthread_mutex_t	mutex_var;
 	pthread_mutex_t	mutex_dead;
@@ -73,7 +73,7 @@ int			init_data(char **argv, t_data *data);
 
 // EXECUTION
 void		philo_taken_fork(t_data *data, t_philo *philo);
-void		philo_eating(t_data *data, t_philo *philo);
+void		philo_eating(t_data *data, t_philo *philo, int dead);
 void		philo_sleeping(t_data *data, t_philo *philo);
 void		philo_thinking(t_data *data, t_philo *philo);
 void		philo_died(t_data *data, t_philo *philo);

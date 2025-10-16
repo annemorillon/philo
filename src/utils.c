@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:12:16 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/15 10:49:01 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/16 10:02:01 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,8 +65,7 @@ long long	get_time(void)
 	long long		result;
 
 	gettimeofday(&current_time, NULL);
-	result = ((long long)current_time.tv_sec * 1000);
-	result = result + (current_time.tv_usec / 1000);
+	result = current_time.tv_sec * 1000 + current_time.tv_usec / 1000;
 	return (result);
 }
 
@@ -77,7 +76,7 @@ void	free_philo(t_philo **philo, t_data *data)
 	i = 0;
 	if (!philo || !*philo)
 		return ;
-	while (i < data->nb_global_philo)
+	while (i < data->n_global_philo)
 	{
 		if (philo[i])
 			free(philo[i]);

@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/15 10:45:33 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/15 10:48:52 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/16 10:02:21 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ void	free_and_destroy(t_data *data)
 	int	i;
 
 	i = 0;
-	while (i < data->nb_global_philo)
+	while (i < data->n_global_philo)
 	{
 		pthread_mutex_destroy(&data->philo[i]->mutex_fork);
 		i++;
@@ -34,7 +34,7 @@ int	create_thread(t_data *data)
 	int		i;
 
 	i = 0;
-	while (i < data->nb_global_philo)
+	while (i < data->n_global_philo)
 	{	
 		philo = data->philo[i];
 		if (pthread_create(&philo->thread, NULL, routine, (void *)philo) != 0)
@@ -59,7 +59,7 @@ int	join_thread(t_data *data)
 	int	i;
 
 	i = 0;
-	while (i < data->nb_global_philo)
+	while (i < data->n_global_philo)
 	{
 		if (pthread_join(data->philo[i]->thread, NULL) != 0)
 		{

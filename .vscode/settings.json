@@ -3,6 +3,7 @@
 		"philo.h": "c",
 		"libft.h": "c",
 		"stdbool.h": "c",
-		"get_next_line.h": "c"
+		"get_next_line.h": "c",
+		"stdlib.h": "c"
 	}
 }

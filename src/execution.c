@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:08:26 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/15 10:52:27 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/16 09:10:58 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,10 +38,8 @@ void	philo_taken_fork(t_data *data, t_philo *philo)
 	return ;
 }
 
-void	philo_eating(t_data *data, t_philo *philo)
+void	philo_eating(t_data *data, t_philo *philo, int dead)
 {
-	int	dead;
-
 	pthread_mutex_lock(&data->mutex_dead);
 	dead = data->dead;
 	pthread_mutex_unlock(&data->mutex_dead);
@@ -55,6 +53,16 @@ void	philo_eating(t_data *data, t_philo *philo)
 		philo->last_meal = get_time();
 		pthread_mutex_unlock(&data->mutex_var);
 		usleep(data->time_to_eat * 1000);
+		pthread_mutex_lock(&philo->p_prev->mutex_fork);
+		philo->p_prev->fork = true;
+		pthread_mutex_unlock(&philo->p_prev->mutex_fork);
+		pthread_mutex_lock(&philo->mutex_fork);
+		philo->fork = true;
+		pthread_mutex_unlock(&philo->mutex_fork);
+		pthread_mutex_lock(&data->mutex_var);
+		philo->nb_meal++;
+		philo->have_fork = false;
+		pthread_mutex_unlock(&data->mutex_var);
 	}
 }
 
@@ -62,16 +70,6 @@ void	philo_sleeping(t_data *data, t_philo *philo)
 {
 	int	dead;
 
-	pthread_mutex_lock(&philo->p_prev->mutex_fork);
-	philo->p_prev->fork = true;
-	pthread_mutex_unlock(&philo->p_prev->mutex_fork);
-	pthread_mutex_lock(&philo->mutex_fork);
-	philo->fork = true;
-	pthread_mutex_unlock(&philo->mutex_fork);
-	pthread_mutex_lock(&data->mutex_var);
-	philo->nb_meal++;
-	philo->have_fork = false;
-	pthread_mutex_unlock(&data->mutex_var);
 	pthread_mutex_lock(&data->mutex_dead);
 	dead = data->dead;
 	pthread_mutex_unlock(&data->mutex_dead);
