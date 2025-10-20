@@ -6,16 +6,14 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:08:26 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/16 09:10:58 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/20 16:31:04 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../philo.h"
 
-void	philo_taken_fork(t_data *data, t_philo *philo)
+void	philo_taken_fork(t_data *data, t_philo *philo, int dead)
 {
-	int	dead;
-
 	pthread_mutex_lock(&data->mutex_dead);
 	dead = data->dead;
 	pthread_mutex_unlock(&data->mutex_dead);
@@ -24,16 +22,20 @@ void	philo_taken_fork(t_data *data, t_philo *philo)
 		pthread_mutex_lock(&philo->p_prev->mutex_fork);
 		philo->p_prev->fork = false;
 		pthread_mutex_unlock(&philo->p_prev->mutex_fork);
-		pthread_mutex_lock(&philo->mutex_fork);
-		philo->fork = false;
-		pthread_mutex_unlock(&philo->mutex_fork);
-		pthread_mutex_lock(&data->mutex_var);
-		philo->have_fork = true;
-		pthread_mutex_unlock(&data->mutex_var);
 		pthread_mutex_lock(&data->mutex_write);
 		display_time(data);
 		printf("%d has taken a fork\n", philo->philo_nb);
 		pthread_mutex_unlock(&data->mutex_write);
+		pthread_mutex_lock(&philo->mutex_fork);
+		philo->fork = false;
+		pthread_mutex_unlock(&philo->mutex_fork);
+		pthread_mutex_lock(&data->mutex_write);
+		display_time(data);
+		printf("%d has taken a fork\n", philo->philo_nb);
+		pthread_mutex_unlock(&data->mutex_write);
+		pthread_mutex_lock(&data->mutex_var);
+		philo->have_fork = true;
+		pthread_mutex_unlock(&data->mutex_var);
 	}
 	return ;
 }
@@ -96,17 +98,32 @@ void	philo_thinking(t_data *data, t_philo *philo)
 		display_time(data);
 		printf("%d is thinking\n", philo->philo_nb);
 		pthread_mutex_unlock(&data->mutex_write);
-		usleep(1 * 1000);
+		usleep(10 * 1000);
 	}
 }
 
 void	philo_died(t_data *data, t_philo *philo)
 {
+	int	dead;
+	int	nb_philo_eat_finish;
+
 	pthread_mutex_lock(&data->mutex_dead);
-	data->dead = 0;
+	dead = data->dead;
 	pthread_mutex_unlock(&data->mutex_dead);
-	pthread_mutex_lock(&data->mutex_write);
-	display_time(data);
-	printf("%d died\n", philo->philo_nb);
-	pthread_mutex_unlock(&data->mutex_write);
+	if (dead == 1)
+	{
+		pthread_mutex_lock(&data->mutex_var);
+		nb_philo_eat_finish = data->nb_philo_eat_finish;
+		pthread_mutex_unlock(&data->mutex_var);
+		if (nb_philo_eat_finish != data->n_global_philo)
+		{
+			pthread_mutex_lock(&data->mutex_dead);
+			data->dead = 0;
+			pthread_mutex_unlock(&data->mutex_dead);
+			pthread_mutex_lock(&data->mutex_write);
+			display_time(data);
+			printf("%d died\n", philo->philo_nb);
+			pthread_mutex_unlock(&data->mutex_write);
+		}
+	}
 }

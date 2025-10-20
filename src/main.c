@@ -6,44 +6,19 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/16 10:08:36 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/20 16:32:20 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../philo.h"
 
-static int	routine_pair(t_data *data, t_philo *philo, int dead)
+static int	routine_2(t_data *data, t_philo *philo, int dead)
 {
 	while (dead == 1)
 	{
-		philo_thinking(data, philo);
-		while (data->n_global_philo >= 2 \
-		&& (philo->p_prev->fork == 0 || philo->fork == 0))
-			usleep (1);
 		if ((philo->nb_meal < data->nb_must_eat \
 		|| data->nb_must_eat == -1) && data->n_global_philo >= 2)
-			philo_taken_fork(data, philo);
-		if (philo->have_fork == true)
-			philo_eating(data, philo, dead);
-		if (data->nb_must_eat > 0 && philo->nb_meal == data->nb_must_eat)
-		{
-			pthread_mutex_lock(&data->mutex_var);
-			data->nb_philo_eat_finish++;
-			pthread_mutex_unlock(&data->mutex_var);
-			return (1);
-		}
-		philo_sleeping(data, philo);
-		pthread_mutex_lock(&data->mutex_dead);
-		dead = data->dead;
-		pthread_mutex_unlock(&data->mutex_dead);
-	}
-	return (0);
-}
-
-static int	routine_impair(t_data *data, t_philo *philo, int dead)
-{
-	while (dead == 1)
-	{
+			philo_taken_fork(data, philo, dead);
 		if (philo->have_fork == true)
 			philo_eating(data, philo, dead);
 		if (data->nb_must_eat > 0 && philo->nb_meal == data->nb_must_eat)
@@ -57,10 +32,7 @@ static int	routine_impair(t_data *data, t_philo *philo, int dead)
 		philo_thinking(data, philo);
 		while (data->n_global_philo >= 2 \
 		&& (philo->p_prev->fork == 0 || philo->fork == 0))
-			usleep (1);
-		if ((philo->nb_meal < data->nb_must_eat \
-		|| data->nb_must_eat == -1) && data->n_global_philo >= 2)
-			philo_taken_fork(data, philo);
+			usleep (1 * 1000);
 		pthread_mutex_lock(&data->mutex_dead);
 		dead = data->dead;
 		pthread_mutex_unlock(&data->mutex_dead);
@@ -80,19 +52,8 @@ void	*routine(void *arg)
 	dead = data->dead;
 	pthread_mutex_unlock(&data->mutex_dead);
 	if (philo->philo_nb % 2 == 0)
-	{
-		philo_sleeping(data, philo);
-		if (routine_pair(data, philo, dead) == 1)
-			return (NULL);
-	}
-	else
-	{
-		if ((philo->nb_meal < data->nb_must_eat \
-			|| data->nb_must_eat == -1) && data->n_global_philo >= 2)
-			philo_taken_fork(data, philo);
-		if (routine_impair(data, philo, dead) == 1)
-			return (NULL);
-	}
+		usleep(10 * 1000);
+	routine_2(data, philo, dead);
 	return (NULL);
 }
 
@@ -101,25 +62,25 @@ void	*check_died(void *arg)
 	t_philo		*philo;
 	t_data		*data;
 	long long	time_last_meal;
-	int			dead;
+	int			nb_philo_eat_finish;
 
 	philo = (t_philo *) arg;
 	data = philo->data;
 	while (1)
 	{
+		usleep(5 * 1000);
 		pthread_mutex_lock(&data->mutex_var);
 		time_last_meal = get_time() - philo->last_meal;
 		pthread_mutex_unlock(&data->mutex_var);
 		if (time_last_meal > data->time_to_die)
 		{
-			pthread_mutex_lock(&data->mutex_dead);
-			dead = data->dead;
-			pthread_mutex_unlock(&data->mutex_dead);
-			if (dead == 1)
-				philo_died(data, philo);
+			philo_died(data, philo);
 			return (NULL);
 		}
-		if (data->nb_philo_eat_finish == data->n_global_philo)
+		pthread_mutex_lock(&data->mutex_var);
+		nb_philo_eat_finish = data->nb_philo_eat_finish;
+		pthread_mutex_unlock(&data->mutex_var);
+		if (nb_philo_eat_finish == data->n_global_philo)
 			return (NULL);
 	}
 	return (NULL);

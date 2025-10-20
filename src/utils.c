@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:12:16 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/16 10:02:01 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/17 11:08:28 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,8 @@ int	ft_atoi(const char *nptr)
 	while (nptr[i] >= '0' && nptr[i] <= '9')
 	{
 		r = r * 10 + (nptr[i] - '0');
+		if (r > 2147483647 || i > 10)
+			return (-1);
 		i++;
 	}
 	return (s * r);

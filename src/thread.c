@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/15 10:45:33 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/16 10:02:21 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/17 12:21:01 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,13 +39,13 @@ int	create_thread(t_data *data)
 		philo = data->philo[i];
 		if (pthread_create(&philo->thread, NULL, routine, (void *)philo) != 0)
 		{
-			perror("pthread_create");
+			ft_putstr_fd("error : pthread_create", 2);
 			free_and_destroy(data);
 			return (1);
 		}
 		if (pthread_create(&philo->life, NULL, check_died, (void *)philo) != 0)
 		{
-			perror("pthread_create");
+			ft_putstr_fd("error : pthread_create", 2);
 			free_and_destroy(data);
 			return (1);
 		}
@@ -63,13 +63,13 @@ int	join_thread(t_data *data)
 	{
 		if (pthread_join(data->philo[i]->thread, NULL) != 0)
 		{
-			perror("pthread_join");
+			ft_putstr_fd("error : pthread_join", 2);
 			free_and_destroy(data);
 			return (1);
 		}
 		if (pthread_join(data->philo[i]->life, NULL) != 0)
 		{
-			perror("pthread_join");
+			ft_putstr_fd("error : pthread_join", 2);
 			free_and_destroy(data);
 			return (1);
 		}

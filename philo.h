@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/16 10:01:26 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/10/20 11:31:12 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,7 +72,7 @@ int			check_arg(char **argv);
 int			init_data(char **argv, t_data *data);
 
 // EXECUTION
-void		philo_taken_fork(t_data *data, t_philo *philo);
+void		philo_taken_fork(t_data *data, t_philo *philo, int dead);
 void		philo_eating(t_data *data, t_philo *philo, int dead);
 void		philo_sleeping(t_data *data, t_philo *philo);
 void		philo_thinking(t_data *data, t_philo *philo);
