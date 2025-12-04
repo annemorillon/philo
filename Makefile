@@ -1,7 +1,7 @@
 NAME			= philo
 
 # Flags
-FLAGS			= -Wall -Wextra -Werror -g3 #-fsanitize=address -g
+FLAGS			= -Wall -Wextra -Werror -g3
 C_FLAGS			= $(FLAGS)
 
 # Includes
@@ -15,7 +15,8 @@ SRCS			= main.c \
 				parsing.c \
 				utils.c \
 				thread.c \
-				execution.c
+				execution.c \
+				exec_utils.c
 SOURCES			= $(addprefix $(SRC_PATH), $(SRC))
 
 # Objects
@@ -27,9 +28,11 @@ all: $(NAME)
 
 $(NAME): $(OBJECTS)
 	cc $(C_FLAGS) $(OBJECTS) -o $(NAME)
+# 	@echo "\033[33;32m✔ Compilation"
 
 $(OBJ_DIR)%.o: $(SRC_PATH)%.c | $(OBJ_DIR)
 	cc $(C_FLAGS) $(INCLUDES_FLAG) -c $< -o $@
+	
 
 $(OBJ_DIR):
 	mkdir $(OBJ_DIR)

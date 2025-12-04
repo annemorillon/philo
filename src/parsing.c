@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/17 11:05:30 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/04 13:36:22 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,15 +41,16 @@ static int	init_var_philo(t_philo *philo, int i, t_philo *next, t_philo *prev)
 	t_data	*data;
 
 	data = philo->data;
-	philo->have_fork = false;
-	philo->fork = true;
 	philo->philo_nb = i;
 	philo->last_meal = data->start;
 	philo->nb_meal = 0;
 	philo->p_next = next;
 	philo->p_prev = prev;
 	if (pthread_mutex_init(&philo->mutex_fork, NULL) != 0)
+	{
+		data->n_global_philo = data->n_global_philo - i;
 		return (1);
+	}
 	return (0);
 }
 
@@ -87,7 +88,8 @@ static int	init_philo(t_data *data)
 		if (!data->philo[i])
 			return (1);
 		data->philo[i]->data = data;
-		init_philo_2(data, i);
+		if (init_philo_2(data, i) == 1)
+			return (1);
 		i++;
 	}
 	return (0);
@@ -107,6 +109,8 @@ int	init_data(char **argv, t_data *data)
 	if (pthread_mutex_init(&data->mutex_var, NULL))
 		return (1);
 	if (pthread_mutex_init(&data->mutex_dead, NULL))
+		return (1);
+	if (pthread_mutex_init(&data->mutex_meal, NULL))
 		return (1);
 	if (!argv[5])
 		data->nb_must_eat = -1;

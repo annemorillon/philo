@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/02 11:46:29 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/20 11:31:12 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/04 13:25:00 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,14 +22,11 @@
 
 typedef struct s_philo
 {
-	bool			have_fork;
-	bool			fork;
 	int				philo_nb;
 	int				nb_meal;
 	long long		last_meal;
 	pthread_mutex_t	mutex_fork;
 	pthread_t		thread;
-	pthread_t		life;
 	struct s_philo	*p_next;
 	struct s_philo	*p_prev;
 	struct s_data	*data;
@@ -46,8 +43,11 @@ typedef struct s_data
 	pthread_mutex_t	mutex_write;
 	pthread_mutex_t	mutex_var;
 	pthread_mutex_t	mutex_dead;
+	pthread_mutex_t	mutex_meal;
+	pthread_t		life;
 	long long		start;
 	int				dead;
+	int				can_start;
 	t_philo			**philo;
 }	t_data;
 
@@ -58,27 +58,46 @@ typedef struct s_data
 // #define MAGENTA "\033[35m" // thinking
 // #define RESET   "\033[0m"  // reset
 
-//MAIN
+/****************************************************************************/
+/*									MAIN									*/
+/****************************************************************************/
 void		*routine(void *arg);
-void		*check_died(void *arg);
+void		*routine_died(void *arg);
 
-//THREAD
+/****************************************************************************/
+/*									THREAD									*/
+/****************************************************************************/
 void		free_and_destroy(t_data *data);
 int			create_thread(t_data *data);
 int			join_thread(t_data *data);
 
-// PARSING
+/****************************************************************************/
+/*									PARSING									*/
+/****************************************************************************/
 int			check_arg(char **argv);
 int			init_data(char **argv, t_data *data);
 
-// EXECUTION
-void		philo_taken_fork(t_data *data, t_philo *philo, int dead);
-void		philo_eating(t_data *data, t_philo *philo, int dead);
+/****************************************************************************/
+/*									EXECUTION								*/
+/****************************************************************************/
+void		philo_taken_fork(t_data *data, t_philo *philo);
+void		philo_eating(t_data *data, t_philo *philo);
 void		philo_sleeping(t_data *data, t_philo *philo);
 void		philo_thinking(t_data *data, t_philo *philo);
 void		philo_died(t_data *data, t_philo *philo);
 
-// UTILS
+/****************************************************************************/
+/*									EXEC_UTILS								*/
+/****************************************************************************/
+void		unlock_two_forks(t_philo *philo);
+void		lock_two_forks(t_philo *philo);
+void		philo_solo(t_data *data, t_philo *philo);
+void		get_time_action(t_philo *philo, long long time);
+int			check_dead(t_data *data);
+
+/****************************************************************************/
+/*									UTILS									*/
+/****************************************************************************/
 int			ft_atoi(const char *nptr);
 void		ft_putstr_fd(char *s, int fd);
 void		display_time(t_data *data);

@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/15 10:45:33 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/17 12:21:01 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/04 09:37:01 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,7 @@ void	free_and_destroy(t_data *data)
 	pthread_mutex_destroy(&data->mutex_write);
 	pthread_mutex_destroy(&data->mutex_var);
 	pthread_mutex_destroy(&data->mutex_dead);
+	pthread_mutex_destroy(&data->mutex_meal);
 	free_philo(data->philo, data);
 }
 
@@ -43,13 +44,13 @@ int	create_thread(t_data *data)
 			free_and_destroy(data);
 			return (1);
 		}
-		if (pthread_create(&philo->life, NULL, check_died, (void *)philo) != 0)
-		{
-			ft_putstr_fd("error : pthread_create", 2);
-			free_and_destroy(data);
-			return (1);
-		}
 		i++;
+	}
+	if (pthread_create(&data->life, NULL, routine_died, (void *)data) != 0)
+	{
+		ft_putstr_fd("error : pthread_create", 2);
+		free_and_destroy(data);
+		return (1);
 	}
 	return (0);
 }
@@ -67,13 +68,13 @@ int	join_thread(t_data *data)
 			free_and_destroy(data);
 			return (1);
 		}
-		if (pthread_join(data->philo[i]->life, NULL) != 0)
-		{
-			ft_putstr_fd("error : pthread_join", 2);
-			free_and_destroy(data);
-			return (1);
-		}
 		i++;
+	}
+	if (pthread_join(data->life, NULL) != 0)
+	{
+		ft_putstr_fd("error : pthread_join", 2);
+		free_and_destroy(data);
+		return (1);
 	}
 	return (0);
 }

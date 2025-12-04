@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 11:12:16 by anmorill          #+#    #+#             */
-/*   Updated: 2025/10/17 11:08:28 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/04 12:12:53 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ void	display_time(t_data *data)
 	long long	diff_ms;
 
 	diff_ms = get_time() - data->start;
-	printf("%lld ms ", diff_ms);
+	printf("%lld ", diff_ms);
 }
 
 long long	get_time(void)
