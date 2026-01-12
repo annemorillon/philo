@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:35:40 by anmorill          #+#    #+#             */
-/*   Updated: 2025/12/04 13:36:22 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/10 15:27:22 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int	check_arg(char **argv)
 	return (0);
 }
 
-static int	init_var_philo(t_philo *philo, int i, t_philo *next, t_philo *prev)
+static int	init_var_philo(t_philo *philo, int i, t_philo *prev)
 {
 	t_data	*data;
 
@@ -44,7 +44,6 @@ static int	init_var_philo(t_philo *philo, int i, t_philo *next, t_philo *prev)
 	philo->philo_nb = i;
 	philo->last_meal = data->start;
 	philo->nb_meal = 0;
-	philo->p_next = next;
 	philo->p_prev = prev;
 	if (pthread_mutex_init(&philo->mutex_fork, NULL) != 0)
 	{
@@ -61,20 +60,19 @@ static int	init_philo_2(t_data *data, int i)
 	philo = data->philo;
 	if (i == 0)
 	{
-		if (init_var_philo(philo[i], i + 1, NULL, NULL) == 1)
+		if (init_var_philo(philo[i], i + 1, NULL) == 1)
 			return (1);
 	}
 	else
 	{
-		philo[i - 1]->p_next = philo[i];
-		if (init_var_philo(philo[i], i + 1, philo[0], philo[i - 1]) == 1)
+		if (init_var_philo(philo[i], i + 1, philo[i - 1]) == 1)
 			return (1);
 		philo[0]->p_prev = philo[i];
 	}
 	return (0);
 }
 
-static int	init_philo(t_data *data)
+static int	 init_philo(t_data *data)
 {
 	int	i;
 

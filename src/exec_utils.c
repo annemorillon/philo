@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/04 12:10:22 by anmorill          #+#    #+#             */
-/*   Updated: 2025/12/04 16:46:02 by anmorill         ###   ########.fr       */
+/*   Updated: 2025/12/12 15:55:39 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,9 @@
 
 void	lock_two_forks(t_philo *philo)
 {
+	t_data	*data;
+
+	data = philo->data;
 	if (!check_dead(philo->data))
 		return ;
 	if (philo->philo_nb != philo->data->n_global_philo)
@@ -30,6 +33,9 @@ void	lock_two_forks(t_philo *philo)
 
 void	unlock_two_forks(t_philo *philo)
 {
+	t_data	*data;
+
+	data = philo->data;
 	if (philo->philo_nb != philo->data->n_global_philo)
 	{
 		pthread_mutex_unlock(&philo->p_prev->mutex_fork);
@@ -64,7 +70,7 @@ void	get_time_action(t_philo *philo, long long time)
 	{
 		if (!check_dead(philo->data))
 			return ;
-		usleep(100);
+		usleep(1000);
 	}
 }
 

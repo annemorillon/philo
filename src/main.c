@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2025/12/04 15:15:47 by anmorill         ###   ########.fr       */
+/*   Updated: 2026/01/12 09:10:56 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,11 +58,7 @@ void	*routine(void *arg)
 		loop(data, philo, nb_philo_eat_finish);
 	}
 	else
-	{
-		if (philo->philo_nb % 2 == 0 && data->time_to_eat < data->time_to_die)
-			usleep (1000);
 		loop(data, philo, nb_philo_eat_finish);
-	}
 	return (0);
 }
 
@@ -102,7 +98,7 @@ void	*routine_died(void *arg)
 				return (NULL);
 			i++;
 		}
-		usleep(100);
+		usleep(1000);
 	}
 	return (NULL);
 }
@@ -117,7 +113,7 @@ int	main(int argc, char **argv)
 		ft_putstr_fd("<time_to_eat> <time_to_sleep> [meals]\n", 2);
 		return (1);
 	}
-	if (check_arg(argv) == 1 && argv[5] != 0)
+	if (check_arg(argv) == 1)
 		return (ft_putstr_fd("args: error\n", 2), 1);
 	if (init_data(argv, &data) == 1)
 		return (ft_putstr_fd("init: error\n", 2), 1);

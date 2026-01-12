@@ -1,0 +1,86 @@
+0 1 has taken a fork
+0 1 has taken a fork
+0 1 is eating
+0 3 has taken a fork
+0 3 has taken a fork
+0 3 is eating
+200 1 is sleeping
+200 5 has taken a fork
+200 5 has taken a fork
+200 5 is eating
+201 3 is sleeping
+201 2 has taken a fork
+201 2 has taken a fork
+201 2 is eating
+400 5 is sleeping
+400 4 has taken a fork
+400 4 has taken a fork
+400 4 is eating
+400 1 is thinking
+401 3 is thinking
+402 2 is sleeping
+599 1 has taken a fork
+599 1 has taken a fork
+599 1 is eating
+600 5 is thinking
+600 4 is sleeping
+600 3 has taken a fork
+600 3 has taken a fork
+600 3 is eating
+602 2 is thinking
+800 1 is sleeping
+800 5 has taken a fork
+800 5 has taken a fork
+800 5 is eating
+800 4 is thinking
+800 3 is sleeping
+802 2 has taken a fork
+802 2 has taken a fork
+802 2 is eating
+1000 3 is thinking
+1000 1 is thinking
+1000 5 is sleeping
+1000 4 has taken a fork
+1000 4 has taken a fork
+1000 4 is eating
+1002 2 is sleeping
+1199 1 has taken a fork
+1199 1 has taken a fork
+1199 1 is eating
+1200 4 is sleeping
+1200 3 has taken a fork
+1200 3 has taken a fork
+1200 3 is eating
+1200 5 is thinking
+1202 2 is thinking
+1399 5 has taken a fork
+1399 5 has taken a fork
+1399 5 is eating
+1399 1 is sleeping
+1400 3 is sleeping
+1401 4 is thinking
+1401 2 has taken a fork
+1401 2 has taken a fork
+1401 2 is eating
+1599 5 is sleeping
+1599 1 is thinking
+1600 3 is thinking
+1600 4 has taken a fork
+1600 4 has taken a fork
+1600 4 is eating
+1601 2 is sleeping
+1798 1 has taken a fork
+1798 1 has taken a fork
+1798 1 is eating
+1799 5 is thinking
+1800 3 has taken a fork
+1800 3 has taken a fork
+1800 3 is eating
+1801 2 is thinking
+1998 5 has taken a fork
+1998 5 has taken a fork
+1998 5 is eating
+2000 2 has taken a fork
+2000 2 has taken a fork
+2000 2 is eating
+>>>> end of simulation
