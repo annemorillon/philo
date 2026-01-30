@@ -6,7 +6,7 @@
 /*   By: anmorill <anmorill@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/16 18:36:23 by anmorill          #+#    #+#             */
-/*   Updated: 2026/01/12 09:10:56 by anmorill         ###   ########.fr       */
+/*   Updated: 2026/01/30 11:10:01 by anmorill         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,13 +48,9 @@ void	*routine(void *arg)
 
 	philo = (t_philo *)arg;
 	data = philo->data;
-	pthread_mutex_lock(&data->mutex_var);
-	nb_philo_eat_finish = 0;
-	pthread_mutex_unlock(&data->mutex_var);
 	if (data->n_global_philo % 2 == 0)
 	{
-		if (philo->philo_nb % 2 == 0)
-			get_time_action(philo, data->time_to_eat);
+		get_time_action(philo, data->time_to_eat);
 		loop(data, philo, nb_philo_eat_finish);
 	}
 	else
